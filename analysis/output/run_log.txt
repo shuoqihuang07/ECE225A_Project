@@ -1,0 +1,195 @@
+Entry companies: 5,590; with a full 36-month window: 3,926; success rate 32.3%
+
+KM cumulative step-up probability by cohort
+            n  by_12m  by_24m  by_36m
+cohort                              
+2019     603   0.136   0.328   0.451
+2020     680   0.146   0.363   0.446
+2021    1126   0.140   0.267   0.332
+2022    1137   0.062   0.150   0.208
+2023     805   0.082   0.170   0.222
+2024     658   0.087   0.173     NaN
+
+Raw 36-month success rate by sector_g
+                                 n   rate     lo     hi
+sector_g                                              
+Business Services             116  0.172  0.114  0.251
+Life Sciences                 177  0.203  0.151  0.269
+Healthtech & Healthcare       393  0.277  0.235  0.324
+Other                         258  0.279  0.228  0.337
+High Tech / AI / Semis        313  0.304  0.255  0.357
+Real Estate & Construction    100  0.310  0.228  0.406
+Education                     123  0.333  0.256  0.421
+Consumer                      335  0.334  0.286  0.386
+Enterprise Applications       599  0.336  0.299  0.374
+Food & Agriculture            320  0.344  0.294  0.397
+Retail & Consumer Goods       264  0.352  0.297  0.412
+Energy & Environment          149  0.356  0.283  0.435
+Fintech & Financial Services  579  0.378  0.340  0.418
+Enterprise Infrastructure     200  0.390  0.325  0.459
+
+Raw 36-month success rate by region
+                          n   rate     lo     hi
+region                                         
+Canada                 160  0.244  0.184  0.316
+Other                   62  0.274  0.179  0.396
+Europe                 509  0.303  0.264  0.344
+Israel                  86  0.314  0.226  0.418
+US                    1584  0.318  0.296  0.342
+Latin America           93  0.333  0.246  0.434
+SE Asia & Oceania      271  0.343  0.289  0.402
+UK                     319  0.348  0.298  0.402
+Middle East & Africa   212  0.354  0.293  0.420
+India                  539  0.380  0.340  0.422
+
+Raw 36-month success rate by city_g
+                   n   rate     lo     hi
+city_g                                  
+Mumbai           88  0.250  0.171  0.350
+Toronto          65  0.292  0.196  0.412
+Non-hub city   2424  0.306  0.288  0.324
+Singapore        91  0.319  0.232  0.420
+Boston           69  0.333  0.234  0.451
+San Francisco   253  0.352  0.296  0.412
+Tel Aviv         70  0.357  0.255  0.474
+London          233  0.365  0.306  0.428
+Berlin           61  0.377  0.266  0.503
+Bengaluru       188  0.383  0.316  0.454
+New York        232  0.397  0.336  0.461
+
+Raw 36-month success rate by stage
+                  n   rate     lo     hi
+stage                                  
+Series A      1404  0.288  0.265  0.313
+Seed          1820  0.332  0.311  0.354
+Angel           80  0.350  0.255  0.459
+Pre-Series A   222  0.369  0.309  0.435
+Pre-seed       400  0.375  0.329  0.423
+
+Raw 36-month success rate by keyword
+                      n   rate     lo     hi
+flag                                       
+kw_bio             170  0.188  0.137  0.254
+kw_crypto           85  0.212  0.138  0.310
+kw_ai              296  0.280  0.232  0.334
+kw_platform        723  0.302  0.269  0.336
+kw_consumer_brand  150  0.313  0.245  0.391
+kw_climate         102  0.324  0.241  0.419
+kw_data_security   281  0.324  0.272  0.381
+kw_hardware        156  0.333  0.264  0.411
+kw_saas_software   414  0.341  0.297  0.388
+kw_b2b             202  0.351  0.289  0.420
+kw_marketplace     169  0.361  0.292  0.436
+kw_fin             205  0.366  0.303  0.434
+
+Logit pseudo-R2 0.113, n=3926
+                               odds_ratio      lo      hi       p   p_fdr
+year=2022                          0.4566  0.3723  0.5598  0.0000  0.0000
+n_prior_rounds                     1.9881  1.6460  2.4013  0.0000  0.0000
+year=2019                          2.1100  1.6915  2.6319  0.0000  0.0000
+year=2020                          1.9322  1.5663  2.3836  0.0000  0.0000
+amount_disclosed                   2.1830  1.6770  2.8416  0.0000  0.0000
+log_news                           1.5405  1.3283  1.7865  0.0000  0.0000
+year=2023                          0.4953  0.3690  0.6648  0.0000  0.0000
+age_at_round                       0.9430  0.9201  0.9666  0.0000  0.0000
+stage=Pre-seed                     1.7611  1.3675  2.2680  0.0000  0.0001
+stage=Series A                     0.6762  0.5677  0.8055  0.0000  0.0001
+amount_vs_peers                    1.1440  1.0762  1.2160  0.0000  0.0001
+log_lead_prior                     1.1854  1.0831  1.2973  0.0002  0.0010
+log_investors                      1.1869  1.0357  1.3601  0.0137  0.0549
+sector_g=Business Services         0.5147  0.2972  0.8912  0.0177  0.0659
+region=East Asia                   0.4063  0.1512  1.0918  0.0741  0.2570
+kw_bio                             0.6617  0.4126  1.0614  0.0867  0.2819
+kw_saas_software                   1.2272  0.9646  1.5612  0.0956  0.2925
+region=Canada                      0.7168  0.4811  1.0680  0.1017  0.2939
+kw_ai                              0.7968  0.5966  1.0641  0.1238  0.3388
+region=China                       0.5475  0.2486  1.2057  0.1348  0.3504
+kw_platform                        0.8744  0.7204  1.0613  0.1745  0.4321
+sector_g=Energy & Environment      1.3215  0.8630  2.0236  0.1997  0.4720
+kw_crypto                          0.7006  0.3992  1.2297  0.2151  0.4863
+region=SE Asia & Oceania           1.2032  0.8891  1.6282  0.2308  0.4912
+sector_g=Life Sciences             0.7453  0.4582  1.2122  0.2362  0.4912
+
+Temporal validation: train 2019-21 (n=2409), test 2022-mid 2023 (n=1517)
+                   test_auc  auc_lo  ...  top_decile_rate  mean_pred
+model                                ...                            
+Logistic (L2)         0.647   0.612  ...            0.424      0.409
+Gradient boosting     0.643   0.608  ...            0.305      0.406
+
+[2 rows x 7 columns]
+
+Test AUC using one feature group alone
+                          auc_alone
+feature_group                     
+round & investors            0.614
+stage & age                  0.593
+location                     0.531
+sector                       0.516
+business-model keywords      0.512
+
+Permutation importance (drop in test AUC), top 12
+ age_at_round                  0.0213
+n_prior_rounds                0.0182
+amount_disclosed              0.0151
+log_news                      0.0129
+amount_vs_peers               0.0123
+stage=Series A                0.0109
+sector_g=Business Services    0.0052
+log_lead_prior                0.0043
+stage=Pre-seed                0.0041
+log_investors                 0.0036
+region=Canada                 0.0022
+sector_g=Other                0.0021
+dtype: float64
+
+Sector momentum (share of early-stage rounds) and recent 24-month graduation rate (2022-mid 2024 entrants, overall 15.9%)
+                              n_2019_21  n_last24m  ...  recent_lo  recent_hi
+sector_g                                            ...                      
+Energy & Environment              103.0       99.0  ...      0.131      0.271
+Business Services                  75.0       59.0  ...      0.066      0.205
+High Tech / AI / Semis            238.0      156.0  ...      0.125      0.234
+Real Estate & Construction         70.0       41.0  ...      0.072      0.236
+Enterprise Infrastructure         156.0       83.0  ...      0.159      0.300
+Life Sciences                     121.0       61.0  ...      0.023      0.117
+Healthtech & Healthcare           292.0      135.0  ...      0.102      0.191
+Enterprise Applications           455.0      207.0  ...      0.100      0.171
+Consumer                          281.0      122.0  ...      0.096      0.200
+Fintech & Financial Services      470.0      197.0  ...      0.151      0.236
+Retail & Consumer Goods           207.0       82.0  ...      0.134      0.265
+Food & Agriculture                246.0       74.0  ...      0.130      0.243
+Education                         113.0       29.0  ...      0.058      0.222
+
+[13 rows x 7 columns]
+
+Share of early-stage announcements mentioning each theme
+       kw_ai  kw_saas_software  ...  kw_data_security     n
+year                           ...                        
+2019  0.069             0.078  ...             0.049   668
+2020  0.075             0.094  ...             0.058   841
+2021  0.066             0.095  ...             0.067  1493
+2022  0.072             0.106  ...             0.081  1549
+2023  0.123             0.114  ...             0.084  1134
+2024  0.168             0.106  ...             0.078   975
+2025  0.220             0.084  ...             0.084   724
+2026  0.232             0.058  ...             0.093   259
+
+[8 rows x 13 columns]
+
+24-month step-up rate, AI-mention vs not
+                       mean  size
+period        kw_ai             
+2019-21       0      0.312  2237
+              1      0.273   172
+2022-mid 2024 0      0.155  2046
+              1      0.192   245
+
+Scenario probabilities (pooled 2019-23 cohorts; recent cohorts run lower)
+ Baseline: US enterprise-app seed, median size, 2 investors, unknown lead    0.375
++ raise 2x the stage median                                                 0.411
++ 6 investors in the round                                                  0.430
++ lead with 20 prior deals                                                  0.449
++ heavy news coverage (10 articles)                                         0.572
+Weak profile: half-median raise, 1 investor, no lead, 7 years old           0.207
+Name: p_stepup_36m, dtype: float64
+
+Data end: 2026-06-30 | outputs in /Users/shhhh/Documents/UCSD/ECE225/225-project/analysis/output

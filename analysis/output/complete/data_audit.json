@@ -1,0 +1,50 @@
+{
+  "funding_rounds": 20227,
+  "funding_companies": 11853,
+  "entry_cleaning": {
+    "entries_before_cleaning": 5590,
+    "dropped_prior_late_stage": 58,
+    "dropped_same_day_higher_stage": 213,
+    "dropped_total": 267
+  },
+  "entry_companies": 5323,
+  "last_announcement": "2026-06-12",
+  "funding_missing": {
+    "amount_usd": 3457,
+    "lead_investor": 3791,
+    "city": 238,
+    "sector": 158
+  },
+  "same_company_day_extra_rows": 461,
+  "recent_24_month_stepup_rate": 0.15893431327514929,
+  "yc_status_counts": {
+    "Active": 4416,
+    "Inactive": 1109,
+    "Acquired": 843,
+    "Public": 23
+  },
+  "yc_proxy_test": {
+    "matched_entries": 196,
+    "matched_labelled": 134,
+    "terminal_matches": 37,
+    "odds_ratio": 5.100938733920146,
+    "lo": 0.5525885330764362,
+    "hi": 254.84083920524546,
+    "p": 0.22361576834684208
+  },
+  "random_seed": 225,
+  "python": "3.14.7",
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "input_sha256": {
+    "data/fliar_funding_rounds/global_startup_funding_sample.csv": "353fb07fa5d90ff1443fa66d18e4fa7aff94cce18fb43002e71a3e6900b901b7",
+    "data/yc_companies/companies/all.json": "d7af942acc196946c4c932921a75f8ba0363f036a4f5b1c1d79cc2b83af9b7bb",
+    "data/fred_fed_funds_rate/FEDFUNDS.csv": "06ded1625e05391a1407f1d7d721e482e8b62916c6c5fe9491b76d74285ddd69"
+  }
+}

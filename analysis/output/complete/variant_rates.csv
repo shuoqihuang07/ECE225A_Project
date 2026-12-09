@@ -1,0 +1,6 @@
+variant,n_inference,n_common_dates,rate_common_dates
+"Step-up, 36 months",3686,3686,0.31524688008681495
+"Step-up, 24 months",4454,3686,0.24145415084102007
+"Any follow-on, 36 months",3686,3686,0.4460119370591427
+"Higher stage only, 36 months",3686,3686,0.2631578947368421
+"Seed entries only, 36 months",1695,1695,0.3250737463126844
