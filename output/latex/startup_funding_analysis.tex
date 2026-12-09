@@ -52,7 +52,7 @@ Two outcomes are used. The funding dataset records only financing, so its outcom
 \centering
 \caption{36-MONTH STEP-UP OUTCOMES}
 \label{tab:36-month-step-up-outcomes}
-\small
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.2700\columnwidth-4.86pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2400\columnwidth-4.32pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2600\columnwidth-4.68pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2300\columnwidth-4.14pt\relax}@{}}
 \toprule
@@ -125,7 +125,7 @@ Region (joint) &  &  & 0.90 & 0.53 & 0.38 \\
 
 \section{Historical Rates As Forecasts}
 
-A founder planning a raise might read the latest observed rate as their own odds. This section shows what goes wrong. Twelve monthly L2 logistic models~\cite{ref4} predicted 36-month step-ups for companies entering between July 2022 and June 2023. Each model used only companies whose window had already closed at the time, so the forecasts could have been made in real time. Those companies were mostly 2019-20 entrants.
+A founder planning a raise might read the latest observed rate as their own odds. To show what goes wrong, twelve monthly L2 logistic models~\cite{ref4} predicted 36-month step-ups for companies entering from July 2022 to June 2023. Each used only companies whose window had already closed, mostly 2019-20 entrants, so the forecasts could have been made in real time.
 
 \begin{figure}[!htb]
 \centering
@@ -134,7 +134,7 @@ A founder planning a raise might read the latest observed rate as their own odds
 \label{fig:fig6}
 \end{figure}
 
-For 801 later entrants the models predicted a 48\% step-up rate; 21\% stepped up (Fig. 6). Simply carrying forward the historical rate was just as far off (44\%), though its constant forecasts had lower Brier loss (0.218 vs. 0.251). The models still ranked companies within the cohort somewhat better than chance (AUC 0.631, 95\% CI 0.588-0.684; boosted trees~\cite{ref5} 0.604). Sector alone (AUC 0.51) and region alone (0.50) ranked no better than chance. Adding the lagged federal funds rate did not help (AUC 0.601). Past rates describe the market a cohort raised in. They do not forecast the next one, which is why Section VII treats them as scenarios.
+For 801 later entrants the models predicted a 48\% step-up rate; 21\% stepped up (Fig. 6). Simply carrying forward the historical rate was just as far off (44\%), though its constant forecasts had lower Brier loss (0.218 vs. 0.251). The models still ranked companies within the cohort better than chance (AUC 0.631, 95\% CI 0.588-0.684; boosted trees~\cite{ref5} 0.604), but sector (0.51) and region (0.50) alone did not, and a lagged federal funds rate did not help (0.601). Past rates describe the market a cohort raised in, not the next one, so Section VII treats them as scenarios.
 
 \section{Funding-data Associations (Q2)}
 
@@ -146,16 +146,16 @@ A logistic regression on all 3,686 36-month entries includes entry year, stage, 
 \label{tab:adjusted-odds-ratios-i-q-i-lt-}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.4000\columnwidth-7.20pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1300\columnwidth-2.34pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1700\columnwidth-3.06pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3000\columnwidth-5.40pt\relax}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.4200\columnwidth-7.56pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1300\columnwidth-2.34pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1300\columnwidth-2.34pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3200\columnwidth-5.76pt\relax}@{}}
 \toprule
-\textbf{Term} & \textbf{Main} & \textbf{Rank only} & \textbf{Reading} \\
+\textbf{Term} & \textbf{Main} & \textbf{Rank} & \textbf{Reading} \\
 \midrule
 Relative amount (doubling) & 1.18* & 1.41* & Entry characteristic \\
 Investors (one log unit) & 1.39* & 1.36* & Entry characteristic \\
 Lead deals (one log unit) & 1.24* & 1.27* & Entry characteristic \\
 Company age (one year) & 0.95* & 0.95* & Entry characteristic \\
 India vs. US & 1.40 & 1.85* & Entry characteristic \\
-Business Services vs. Ent. Apps & 0.54 & 0.39* & Entry characteristic \\
+Business Services sector & 0.54 & 0.39* & Entry characteristic \\
 Amount disclosed & 2.17* & 1.57* & Label mechanics \\
 Pre-seed vs. seed & 1.56* & 1.75* & Label mechanics \\
 Series A vs. seed & 0.79* & 0.85 & Label mechanics \\
@@ -163,13 +163,13 @@ Series A vs. seed & 0.79* & 0.85 & Label mechanics \\
 \end{tabular}
 \end{table}
 
-Sector, region, and announcement keywords added little as groups (\textit{q} = 0.19, 0.12, 0.32). Entry year had a likelihood-ratio statistic of 213, against 17.1 for sector. Companies with experienced leads, larger syndicates, and larger rounds than peers stepped up more often. These are associations: strong companies attract such investors, so the terms mostly measure quality rather than levers.
+Sector, region, and announcement keywords added little as groups (\textit{q} = 0.19, 0.12, 0.32). Entry year had a likelihood-ratio statistic of 213, against 17.1 for sector. Experienced leads, larger syndicates, and larger rounds go with step-ups, but strong companies attract them, so these terms mostly measure quality rather than levers.
 
 \section{Real Outcomes: Y Combinator (Q2)}
 
-The YC directory records whether a company was acquired, went public, or shut down. Table IV covers all 2,162 companies from 2019-2022 batches, including those still active. The adjusted odds ratio for being inactive comes from a logistic model with batch, industry, location, and common tags.
+The YC directory records whether a company was acquired, went public, or shut down. Table IV covers all 2,162 companies from 2019-2022 batches, including those still active, with adjusted odds of being inactive from a logistic model with batch, industry, location, and common tags. The AI tag and current team size are excluded because surviving companies update both.
 
-Consumer companies had a higher observed inactive share than B2B companies (33.5\% of 260 vs. 19.0\% of 993; adjusted OR 1.89, 95\% CI 1.32--2.71, \textit{q} = 0.004). Healthcare companies were less often inactive (OR 0.49), and 80\% were still active, which points to longer timelines. These were different teams pursuing different opportunities, all selected by YC. The comparison describes risk by category; it cannot tell a founder how their own prospects would change if they switched customers.
+Consumer companies had a higher observed inactive share than B2B companies (33.5\% of 260 vs. 19.0\% of 993; adjusted OR 1.89, 95\% CI 1.32--2.71, \textit{q} = 0.004). Healthcare companies were less often inactive (OR 0.49) and 80\% were still active, pointing to longer timelines. These were different YC-selected teams, so the comparison describes risk by category, not how a founder's prospects would change if they switched customers.
 
 \begin{table}[!htb]
 \centering
@@ -188,17 +188,15 @@ Consumer & 260 & 9\% & 33\% & 57\% & 1.89* \\
 Tag: SaaS & 576 & 19\% & 17\% & 64\% & 0.90 \\
 Tag: Marketplace & 142 & 5\% & 24\% & 71\% & 0.99 \\
 US / Canada & 1,393 & 15\% & 21\% & 64\% & 1.39 \\
-International (ref.) & 740 & 8\% & 16\% & 76\% & --- \\
+International & 740 & 8\% & 16\% & 76\% & --- \\
 \bottomrule
 \end{tabular}
-\par\smallskip\parbox{\columnwidth}{\scriptsize * \textit{q} $<$ 0.05. Reference groups: B2B for industry, International for location; tags are compared with companies without the tag.}
+\par\smallskip\parbox{\columnwidth}{\scriptsize * \textit{q} $<$ 0.05. Tags are compared with untagged companies.}
 \end{table}
 
-\textbf{Resolved companies only.} Treating still-active companies as undecided, as the project plan proposed, leaves 695 acquired, public, or inactive companies. Among them, consumer companies exited in 22\% of cases and B2B companies in 47\% (adjusted OR 0.42, \textit{q} = 0.044). SaaS (52\%, \textit{q} = 0.09) and marketplaces (17\%, \textit{q} = 0.18) did not pass correction. Most companies are still active, so these shares rest on a minority of each group.
+\textbf{Resolved companies only.} Treating still-active companies as undecided, as the project plan proposed, leaves 695 acquired, public, or inactive companies. Among them, consumer companies exited in 22\% of cases and B2B companies in 47\% (adjusted OR 0.42, \textit{q} = 0.044). SaaS and marketplace differences did not pass correction. Most companies are still active, so these shares rest on a minority of each group.
 
-Tags are self-reported in 2026, and surviving companies relabel themselves as AI, so the AI tag partly records survival. Current team size likewise reflects survival. Both are excluded.
-
-\textbf{Link between outcomes.} Only 134 YC companies matched the funding data with a complete window. 9 of 26 acquired or public firms and 1 of 11 inactive firms had a step-up (OR 5.1, exact 95\% CI 0.55-255). The direction is as expected, but 37 companies cannot establish that a step-up tracks real success.
+\textbf{Link between outcomes.} Only 134 YC companies matched the funding data with a complete window. 9 of 26 acquired or public firms and 1 of 11 inactive firms had a step-up (OR 5.1, 95\% CI 0.55-255): the expected direction, but too few to show that a step-up tracks real success.
 
 \section{Founder Takeaways and Scope Limits}
 

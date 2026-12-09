@@ -145,7 +145,7 @@ def cohort_figure(cohort):
 
 def trajectory_figure(rates):
     years = rates[rates.split.isna()].assign(year=lambda d: d.cohort.astype(int))
-    fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.55), layout="constrained", sharex=True)
+    fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.1), layout="constrained", sharex=True)
     panels = [("Stage", [("Pre-seed / angel", "#568363", "^"), ("Seed / pre-A", BLUE, "o"), ("Series A", RUST, "s")]),
               ("Theme", [("AI / ML", BLUE, "o"), ("SaaS / software", "#7b5c99", "D"),
                          ("B2B / enterprise", "#6f6c63", "s"), ("Financial products", RUST, "^")])]
@@ -169,7 +169,7 @@ def trajectory_figure(rates):
 def period_figure(rates):
     r = rates[rates.split.eq(2022)]
     overall = r[r.dimension.eq("All")].set_index("cohort").rate
-    fig, axes = plt.subplots(2, 1, figsize=(3.5, 4.3), layout="constrained",
+    fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.85), layout="constrained",
                              gridspec_kw={"height_ratios": [13, 8]}, sharex=True)
     for ax, dimension in zip(axes, ["Sector", "Region"]):
         g = r[r.dimension.eq(dimension) & r.level.ne("Other")]
@@ -191,7 +191,7 @@ def period_figure(rates):
 
 
 def trend_figure(themes):
-    fig, ax = plt.subplots(figsize=(3.5, 1.7), layout="constrained")
+    fig, ax = plt.subplots(figsize=(3.5, 1.5), layout="constrained")
     for col, label, color, marker in [("kw_ai", "AI / ML", BLUE, "o"), ("kw_saas_software", "SaaS / software", RUST, "s"),
                                       ("kw_climate", "Climate / energy", "#568363", "^")]:
         ax.plot(themes.year, themes[col], marker=marker, ms=3, label=label, color=color)
@@ -206,7 +206,7 @@ def trend_figure(themes):
 
 def forecast_figure(predictions, past_rate):
     monthly = predictions.groupby("origin")[["y", "baseline", "Entry logistic"]].mean()
-    fig, ax = plt.subplots(figsize=(3.5, 1.85), layout="constrained")
+    fig, ax = plt.subplots(figsize=(3.5, 1.6), layout="constrained")
     ax.plot(monthly.index, monthly["Entry logistic"], color=RUST, lw=1.3, label="Model prediction")
     ax.plot(monthly.index, monthly.baseline, color=GREY, lw=1.2, ls="--", label="Historical rate")
     ax.plot(monthly.index, monthly.y, color=BLUE, lw=1.3, marker="o", ms=3, label="Observed")
@@ -233,7 +233,7 @@ TERM_LABELS = {
     "log_lead_prior": ("Lead deals (one log unit)", "Entry characteristic"),
     "age_at_round": ("Company age (one year)", "Entry characteristic"),
     "region_India": ("India vs. US", "Entry characteristic"),
-    "sector_g_Business Services": ("Business Services vs. Ent. Apps", "Entry characteristic"),
+    "sector_g_Business Services": ("Business Services sector", "Entry characteristic"),
     "amount_disclosed": ("Amount disclosed", "Label mechanics"),
     "stage_Pre-seed": ("Pre-seed vs. seed", "Label mechanics"),
     "stage_Series A": ("Series A vs. seed", "Label mechanics"),
@@ -335,7 +335,7 @@ def report_blocks():
         ("Tag: SaaS", "tag", "SaaS", "tag: SaaS"),
         ("Tag: Marketplace", "tag", "Marketplace", "tag: Marketplace"),
         ("US / Canada", "location", "US / Canada", "location_US / Canada"),
-        ("International (ref.)", "location", "International", None),
+        ("International", "location", "International", None),
     ]:
         n_all = int(yc_groups.query("variable == @var and level == @level and status == 'Inactive'").n.iloc[0])
         odds = "—" if term is None else f"{inactive_model.loc[term, 'odds_ratio']:.2f}{'*' if iq(term) < .05 else ''}"
@@ -388,7 +388,7 @@ def report_blocks():
         table("TABLE I. 36-MONTH STEP-UP OUTCOMES",
               ["Entry year", "Entries", "Step-ups", "Rate"],
               [(int(x.Index), f"{int(x.n):,}", int(x.stepups), percent(x.rate)) for x in c36.itertuples()],
-              [.27, .24, .26, .23]),
+              [.27, .24, .26, .23], compact=True),
         p("<b>Method.</b> For each entry stage, sector, region, and announcement theme we compute step-up rates by entry year and for two periods. To test whether a category's gap changed, a logistic model with entry-year fixed effects is compared with one that adds a category × late-period interaction. Likelihood-ratio <i>p</i>-values are corrected with Benjamini-Hochberg. The main specification uses the step-up label at 24 months with a 2019-21 vs. 2022-24 split. It is repeated with the rank-only label, a 36-month window, and a 2019-22 vs. 2023-24 split (8 specifications)."),
         trajectory_figure(rates),
         p(f"<b>The decline was broad.</b> The 24-month rate fell from {percent(overall['2019-21'])} for 2019-21 entrants to {percent(overall['2022-24'])} for 2022-24. Every stage group (Fig. 3), sector, and region (Fig. 4) fell. No category × period interaction passed correction in any of the 8 specifications. The smallest <i>q</i> in each ranged from {family_min.min():.2f} to {family_min.max():.2f}. The data do not show any category that escaped the 2022 downturn."),
@@ -402,26 +402,25 @@ def report_blocks():
         trend_figure(themes),
 
         s("IV. HISTORICAL RATES AS FORECASTS"),
-        p(f"A founder planning a raise might read the latest observed rate as their own odds. This section shows what goes wrong. Twelve monthly L2 logistic models [4] predicted 36-month step-ups for companies entering between July 2022 and June 2023. Each model used only companies whose window had already closed at the time, so the forecasts could have been made in real time. Those companies were mostly 2019-20 entrants."),
+        p(f"A founder planning a raise might read the latest observed rate as their own odds. To show what goes wrong, twelve monthly L2 logistic models [4] predicted 36-month step-ups for companies entering from July 2022 to June 2023. Each used only companies whose window had already closed, mostly 2019-20 entrants, so the forecasts could have been made in real time."),
         forecast_figure(predictions, good_rate),
-        p(f"For {n_test} later entrants the models predicted a {percent(logistic.mean_prediction, 0)} step-up rate; {percent(logistic.event_rate, 0)} stepped up (Fig. 6). Simply carrying forward the historical rate was just as far off ({percent(base.mean_prediction, 0)}), though its constant forecasts had lower Brier loss ({base.brier:.3f} vs. {logistic.brier:.3f}). The models still ranked companies within the cohort somewhat better than chance (AUC {logistic.auc:.3f}, 95% CI {logistic.lo:.3f}-{logistic.hi:.3f}; boosted trees [5] {trees.auc:.3f}). Sector alone (AUC {comparison.loc['Sector', 'auc']:.2f}) and region alone ({comparison.loc['Region', 'auc']:.2f}) ranked no better than chance. Adding the lagged federal funds rate did not help (AUC {comparison.loc['Entry logistic + lagged rate', 'auc']:.3f}). Past rates describe the market a cohort raised in. They do not forecast the next one, which is why Section VII treats them as scenarios."),
+        p(f"For {n_test} later entrants the models predicted a {percent(logistic.mean_prediction, 0)} step-up rate; {percent(logistic.event_rate, 0)} stepped up (Fig. 6). Simply carrying forward the historical rate was just as far off ({percent(base.mean_prediction, 0)}), though its constant forecasts had lower Brier loss ({base.brier:.3f} vs. {logistic.brier:.3f}). The models still ranked companies within the cohort better than chance (AUC {logistic.auc:.3f}, 95% CI {logistic.lo:.3f}-{logistic.hi:.3f}; boosted trees [5] {trees.auc:.3f}), but sector ({comparison.loc['Sector', 'auc']:.2f}) and region ({comparison.loc['Region', 'auc']:.2f}) alone did not, and a lagged federal funds rate did not help ({comparison.loc['Entry logistic + lagged rate', 'auc']:.3f}). Past rates describe the market a cohort raised in, not the next one, so Section VII treats them as scenarios."),
 
         s("V. FUNDING-DATA ASSOCIATIONS (Q2)"),
         p(f"A logistic regression on all {n36:,} 36-month entries includes entry year, stage, sector, region, announcement themes, and round characteristics. Table III lists every non-year term that passes Benjamini-Hochberg correction at 5% under either label. <i>Label mechanics</i> terms follow from how the outcome is defined. Pre-seed has more rungs above it than seed, and the doubling rule requires a disclosed amount. The disclosure odds ratio falls from {eff('amount_disclosed')} to {eff('amount_disclosed', rung)} under the rank-only label."),
         table("TABLE III. ADJUSTED ODDS RATIOS (* = <i>q</i> &lt; 0.05)",
-              ["Term", "Main", "Rank only", "Reading"], effect_rows, [.40, .13, .17, .30], compact=True),
-        p(f"Sector, region, and announcement keywords added little as groups (<i>q</i> = {groups.loc['Sector', 'p_fdr']:.2f}, {groups.loc['Region', 'p_fdr']:.2f}, {groups.loc['Announcement keywords', 'p_fdr']:.2f}). Entry year had a likelihood-ratio statistic of {groups.loc['Entry year', 'lr']:.0f}, against {groups.loc['Sector', 'lr']:.1f} for sector. Companies with experienced leads, larger syndicates, and larger rounds than peers stepped up more often. These are associations: strong companies attract such investors, so the terms mostly measure quality rather than levers."),
+              ["Term", "Main", "Rank", "Reading"], effect_rows, [.42, .13, .13, .32], compact=True),
+        p(f"Sector, region, and announcement keywords added little as groups (<i>q</i> = {groups.loc['Sector', 'p_fdr']:.2f}, {groups.loc['Region', 'p_fdr']:.2f}, {groups.loc['Announcement keywords', 'p_fdr']:.2f}). Entry year had a likelihood-ratio statistic of {groups.loc['Entry year', 'lr']:.0f}, against {groups.loc['Sector', 'lr']:.1f} for sector. Experienced leads, larger syndicates, and larger rounds go with step-ups, but strong companies attract them, so these terms mostly measure quality rather than levers."),
 
         s("VI. REAL OUTCOMES: Y COMBINATOR (Q2)"),
-        p(f"The YC directory records whether a company was acquired, went public, or shut down. Table IV covers all {yc_n:,} companies from 2019-2022 batches, including those still active. The adjusted odds ratio for being inactive comes from a logistic model with batch, industry, location, and common tags."),
-        p(f"Consumer companies had a higher observed inactive share than B2B companies ({percent(share('industry_g', 'Consumer', 'Inactive'))} of {con_n} vs. {percent(share('industry_g', 'B2B', 'Inactive'))} of {b2b_n:,}; adjusted OR {eff('industry_g_Consumer', inactive_model)}, 95% CI {ci('industry_g_Consumer', inactive_model)}, <i>q</i> = {iq('industry_g_Consumer'):.3f}). Healthcare companies were less often inactive (OR {eff('industry_g_Healthcare', inactive_model)}), and {percent(still_active('industry_g', 'Healthcare'), 0)} were still active, which points to longer timelines. These were different teams pursuing different opportunities, all selected by YC. The comparison describes risk by category; it cannot tell a founder how their own prospects would change if they switched customers."),
+        p(f"The YC directory records whether a company was acquired, went public, or shut down. Table IV covers all {yc_n:,} companies from 2019-2022 batches, including those still active, with adjusted odds of being inactive from a logistic model with batch, industry, location, and common tags. The AI tag and current team size are excluded because surviving companies update both."),
+        p(f"Consumer companies had a higher observed inactive share than B2B companies ({percent(share('industry_g', 'Consumer', 'Inactive'))} of {con_n} vs. {percent(share('industry_g', 'B2B', 'Inactive'))} of {b2b_n:,}; adjusted OR {eff('industry_g_Consumer', inactive_model)}, 95% CI {ci('industry_g_Consumer', inactive_model)}, <i>q</i> = {iq('industry_g_Consumer'):.3f}). Healthcare companies were less often inactive (OR {eff('industry_g_Healthcare', inactive_model)}) and {percent(still_active('industry_g', 'Healthcare'), 0)} were still active, pointing to longer timelines. These were different YC-selected teams, so the comparison describes risk by category, not how a founder's prospects would change if they switched customers."),
         table("TABLE IV. YC 2019-22 BATCHES: STATUS OF ALL COMPANIES",
               ["Group", "<i>n</i>", "Acquired / public", "Inactive", "Active", "Inactive adj. OR"], yc_rows,
               [.27, .10, .16, .14, .13, .20], compact=True,
-              note="* <i>q</i> &lt; 0.05. Reference groups: B2B for industry, International for location; tags are compared with companies without the tag."),
-        p(f"<b>Resolved companies only.</b> Treating still-active companies as undecided, as the project plan proposed, leaves {yc_resolved_n} acquired, public, or inactive companies. Among them, consumer companies exited in {percent(yr('industry_g', 'Consumer').rate, 0)} of cases and B2B companies in {percent(yr('industry_g', 'B2B').rate, 0)} (adjusted OR {eff('industry_g_Consumer', exit_model)}, <i>q</i> = {yq('industry_g_Consumer'):.3f}). SaaS ({percent(yr('tag', 'SaaS').rate, 0)}, <i>q</i> = {yq('tag: SaaS'):.2f}) and marketplaces ({percent(yr('tag', 'Marketplace').rate, 0)}, <i>q</i> = {yq('tag: Marketplace'):.2f}) did not pass correction. Most companies are still active, so these shares rest on a minority of each group."),
-        p("Tags are self-reported in 2026, and surviving companies relabel themselves as AI, so the AI tag partly records survival. Current team size likewise reflects survival. Both are excluded."),
-        p(f"<b>Link between outcomes.</b> Only {proxy['matched_labelled']} YC companies matched the funding data with a complete window. {matched.loc['Acquired or public', 'stepup']} of {matched.loc['Acquired or public'].sum()} acquired or public firms and {matched.loc['Inactive', 'stepup']} of {matched.loc['Inactive'].sum()} inactive firms had a step-up (OR {proxy['odds_ratio']:.1f}, exact 95% CI {proxy['lo']:.2f}-{proxy['hi']:.0f}). The direction is as expected, but {proxy['terminal_matches']} companies cannot establish that a step-up tracks real success."),
+              note="* <i>q</i> &lt; 0.05. Tags are compared with untagged companies."),
+        p(f"<b>Resolved companies only.</b> Treating still-active companies as undecided, as the project plan proposed, leaves {yc_resolved_n} acquired, public, or inactive companies. Among them, consumer companies exited in {percent(yr('industry_g', 'Consumer').rate, 0)} of cases and B2B companies in {percent(yr('industry_g', 'B2B').rate, 0)} (adjusted OR {eff('industry_g_Consumer', exit_model)}, <i>q</i> = {yq('industry_g_Consumer'):.3f}). SaaS and marketplace differences did not pass correction. Most companies are still active, so these shares rest on a minority of each group."),
+        p(f"<b>Link between outcomes.</b> Only {proxy['matched_labelled']} YC companies matched the funding data with a complete window. {matched.loc['Acquired or public', 'stepup']} of {matched.loc['Acquired or public'].sum()} acquired or public firms and {matched.loc['Inactive', 'stepup']} of {matched.loc['Inactive'].sum()} inactive firms had a step-up (OR {proxy['odds_ratio']:.1f}, 95% CI {proxy['lo']:.2f}-{proxy['hi']:.0f}): the expected direction, but too few to show that a step-up tracks real success."),
 
         s("VII. FOUNDER TAKEAWAYS AND SCOPE LIMITS"),
         p(f"The findings speak to founders who have raised and are planning the next round. Table V lists guidance the evidence supports, with the evidence beside each item. The most direct use is scenario planning. Take the {percent(good_rate, 0)} and {percent(hard_rate, 0)} step-up rates as an easier and a harder funding market, and check whether the company could keep operating if the next round arrives late, smaller, or not at all. Table VI lists questions these data cannot answer."),

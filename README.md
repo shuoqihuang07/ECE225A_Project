@@ -2,7 +2,7 @@
 
 **Question.** How did follow-on funding vary across startup categories and entry cohorts from 2019 to 2024, and what can founders learn from those patterns when planning their next round? The study covers startups that had already raised a reported early round. The project began with a broader question: what maximizes a new startup's chance of success? Answering that would need data that follows companies from formation, including those that never raise, with an outcome such as five-year survival or revenue.
 
-The [report draft](output/pdf/startup_funding_analysis.pdf) (5 pages; the references spill onto page 5) answers two questions:
+The [report draft](output/pdf/startup_funding_analysis.pdf) (4 pages) answers two questions:
 
 - **Q1:** How did the chance of raising a larger round change from 2019 to 2024 across sector, region, entry stage and business theme?
 - **Q2:** What goes with raising again, how do Y Combinator exits and shutdowns compare across categories, and what can a founder act on?
@@ -53,7 +53,8 @@ It shows what happens when a historical rate is used as a forecast. It ends with
 | `doc/render_startup_funding_report.py` | Builds the report from the result tables. It writes the PDF and the LaTeX source from the same content, and every number in the text is read from the tables. |
 | `output/pdf/` | The report PDF. |
 | `output/latex/` | LaTeX source of the same report (IEEEtran): `startup_funding_analysis.tex`, vector figures in `figures/`, and `startup_funding_analysis_latex.zip` for uploading to Overleaf. The renderer regenerates this folder on every run, so make lasting edits in the renderer rather than in the `.tex`. |
-| `doc/project_plan.md` and `doc/methodology.md` | Project plan, and the methods of the original retrospective analysis. |
+| `doc/methodology.md` | Step-by-step methods of the current analysis (`prep.py`, `complete.py`, the figures and the report), with output files, limitations, and a note on the original retrospective analysis. |
+| `doc/project_plan.md` | Project plan, revised framing, work packages and findings to date. |
 
 ## How to run
 
