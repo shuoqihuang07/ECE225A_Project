@@ -42,6 +42,7 @@ NOTE = "AI-assisted analysis draft"
 PRIMARY = "Step-up, 36 months"
 MARGIN, GUTTER = 45, 16
 COLUMN = (letter[0] - 2 * MARGIN - GUTTER) / 2
+FIG_SCALE = 0.88  # PDF figure width as a share of the column
 BLUE, RUST, GREY = "#17688b", "#a34930", "#656c73"
 
 STYLES = {
@@ -451,12 +452,14 @@ def pdf_story(blocks):
     story = [NextPageTemplate("body")]
     for b in blocks:
         if b["kind"] == "para":
-            story.append(Paragraph(b["text"], STYLES[b["style"]]))
+            # A bare URL cannot wrap; start it on a new line so the line before is not stretched.
+            text = re.sub(r' (<link href="(https?://[^"]+)">\2</link>)', r"<br/>\1", b["text"])
+            story.append(Paragraph(text, STYLES[b["style"]]))
         elif b["kind"] == "list":
             story += [Paragraph(item, STYLES["item"], bulletText=f"{n}.")
                       for n, item in enumerate(b["items"], 1)]
         elif b["kind"] == "figure":
-            image = Image(BytesIO(b["png"]), width=COLUMN, height=COLUMN * b["aspect"])
+            image = Image(BytesIO(b["png"]), width=COLUMN * FIG_SCALE, height=COLUMN * FIG_SCALE * b["aspect"])
             story.append(KeepTogether([image, Paragraph(b["caption"], STYLES["caption"])]))
         else:
             story.append(pdf_table(b))
