@@ -9,16 +9,20 @@
 \usepackage{textcomp}
 \usepackage[hidelinks]{hyperref}
 
-\title{ECE 225 Project Report\\[2pt]\Large Follow-On Funding Across Startup Categories, 2019-2024}
-\author{\IEEEauthorblockN{Shuoqi Huang, Angyang Li}\\\IEEEauthorblockA{\textit{AI-assisted analysis draft}}}
+\title{Follow-On Funding Across Startup Categories, 2019-2024}
+\author{\IEEEauthorblockN{Shuoqi Huang}
+\IEEEauthorblockA{\textit{Department of Electrical and Computer Engineering} \\ \textit{University of California, San Diego} \\ \textit{La Jolla, United States} \\ shh091@ucsd.edu}
+\and
+\IEEEauthorblockN{Angyang Li}
+\IEEEauthorblockA{\textit{Department of Electrical and Computer Engineering} \\ \textit{University of California, San Diego} \\ \textit{La Jolla, United States} \\ anl231@ucsd.edu}}
 
 \begin{document}
 \maketitle
 \section{Introduction}
 
-This project asks how follow-on funding varied across startup categories and entry cohorts between 2019 and 2024, and what founders can learn from those patterns when planning their next round. \textbf{Q1:} how did the chance of raising a larger round change, and did the change differ by sector, region, entry stage, or business theme? \textbf{Q2:} which characteristics go with raising again, how do real exits and shutdowns compare across categories, and what can a founder act on?
+This project asks how follow-on funding varied across startup categories and entry cohorts between 2019 and 2024, and what founders can learn from those patterns when planning their next round. We delve into several questions when it comes to this topic: How did the chance of raising a larger round change? Did the change differ by sector, region, entry stage, or business theme? Which characteristics go with raising again? How do real exits and shutdowns compare across categories? What can a founder act on?
 
-Two outcomes are used. The funding dataset records only financing, so its outcome is a \textit{step-up}: within a fixed window after the company's first observed early-stage round, a later round at a higher stage or with a disclosed amount at least twice the entry amount (Fig. 1). A step-up is not profitability or survival. A profitable company that funds growth from customers and a company that shuts down both count as ``no step-up.'' The study therefore covers startups that had already raised, and what their next round looked like. The Y Combinator directory supplies a second outcome, acquisition, IPO, or shutdown, for a different set of companies.
+We used our dataset to evaluate based on two data sources: a public funding dataset and a Y Combinator directory dataset. The funding dataset, which is on the financing status, shows their \textit{step-up} status. To be more specific, within a fixed window after the company's first observed early-stage round, a later round at a higher stage or with a disclosed amount at least twice the entry amount (Fig. 1) is counted as a step-up. Based on this definition, a profitable company that funds growth from customers and a company that shuts down both count as ``no step-up.'' On the other hand, the Y Combinator directory supplies a second outcome, acquisition, IPO, or shutdown, for a different set of companies.
 
 \begin{figure}[!htb]
 \centering
@@ -29,17 +33,17 @@ Two outcomes are used. The funding dataset records only financing, so its outcom
 
 \section{Data and Cleaning}
 
-\textbf{Funding records.} Fliar's public sample~\cite{ref1} contains 20,227 announced rounds for 11,853 companies from January 2019 to June 12, 2026. Each row has a company domain, date, stage, USD amount, location, sector, founding year, investor information, and a news excerpt. 17.1\% of rounds lack an amount and 18.7\% lack a named lead. Rounds that were never reported in the news are missing.
+\textbf{Funding records.} Fliar's public sample~\cite{ref1} contains 20,227 announced rounds for 11,853 companies from January 2019 to June 12, 2026. Each row has a company domain, date, stage, USD amount, location, sector, founding year, investor information, and a news excerpt. Rounds without a disclosed amount or named lead were kept. We added indicators for each and set the related size and lead-experience measures to zero.
 
-\textbf{Unit of analysis and cleaning.} Each company contributes its first pre-seed, angel, seed, pre-Series A, or Series A round (5,590 companies). The source sometimes merges unrelated firms that share a name, and some press releases are split into several rounds on one date. We drop 58 entries preceded by a Series B or later round and 213 with a higher-stage round on the same day, leaving 5,323. The count of earlier rounds is not used: the remaining earlier rows almost all have an undisclosed stage, so the count reflects how a company was scraped. Cumulative news counts are a 2026 snapshot and are excluded.
+\textbf{Unit of analysis and cleaning.} Each company contributes its first pre-seed, angel, seed, pre-Series A, or Series A round (5,590 companies in total). The source sometimes merges unrelated firms that share a name, and some press releases are split into several rounds on one date. Therefore, we dropped 58 entries preceded by a Series B or later round and 213 with a higher-stage round on the same day, leaving 5,323 companies after the data cleaning process.
 
-\textbf{Labels and windows.} Only rounds strictly after the entry date count. Both amounts must be disclosed for the doubling rule, and 37\% of all rounds have an undisclosed stage, so disclosure changes how a company can qualify. Each result is therefore repeated with a \textit{rank-only} label (higher stage only). A company is labelled only if its whole window is observed: 3,686 companies for 36 months (entries through mid-2023) and 4,454 for 24 months (through mid-2024).
+\textbf{Labels and windows.} Only rounds strictly after the entry date are counted. Both amounts must be disclosed for the step-up funding evaluation. However, for the 37\% of all the rounds with an undisclosed stage, each result is evaluated with a \textit{rank-only} label that only denotes whether it goes through a higher stage. In total, we selected 3,686 companies for 36 months (Jan-2019 through June-2023) and 4,454 for 24 months (Jan-2019 through June-2024).
 
 \textbf{External data.} The YC directory export~\cite{ref2} gives 6,391 status records (active, inactive, acquired, public) with industry, tags, and location. Monthly U.S. federal funds rates~\cite{ref3} measure the financing climate.
 
-\section{How Follow-on Funding Changed (Q1)}
+\section{How Follow-on Funding Changed}
 
-\textbf{Overall decline.} Among companies with a full three years of follow-up, 248 of 569 entrants in 2019 (43.6\%) reached a higher stage or raised a round at least twice as large. For 2022 entrants, 224 of 1,095 did (20.5\%). Every cohort has the same observation window, so the comparison is like for like (Fig. 2, Table I).
+\textbf{Overall, funding declined.} Among companies with a full three years of follow-up, 248 of 569 entrants in 2019 (43.6\%) reached a higher stage or raised a round at least twice as large. On the other hand, for 2022 entrants, 224 of 1,095 (20.5\%) reached the higher stage with the same observation window (Fig. 2, Table I).
 
 \begin{figure}[!htb]
 \centering
@@ -67,7 +71,7 @@ Two outcomes are used. The funding dataset records only financing, so its outcom
 \end{tabular}
 \end{table}
 
-\textbf{Method.} For each entry stage, sector, region, and announcement theme we compute step-up rates by entry year and for two periods. To test whether a category's gap changed, a logistic model with entry-year fixed effects is compared with one that adds a category $\times$ late-period interaction. Likelihood-ratio \textit{p}-values are corrected with Benjamini-Hochberg. The main specification uses the step-up label at 24 months with a 2019-21 vs. 2022-24 split. It is repeated with the rank-only label, a 36-month window, and a 2019-22 vs. 2023-24 split (8 specifications).
+\textbf{Method.} For each entry stage, sector, region, and announcement theme, we compute step-up rates by entry year with 24-month and 36-month intervals. To test whether the relative position of the category of start-ups has changed, we fit two logistic models of step-up on entry-year indicators and these categories. The second model also changes the influence of these company categories for later entrants. We also used a likelihood-ratio test to compare the two models, and adjusted the p-values for running many tests. The main test uses the step-up label, a 24-month window, and compares 2019--21 with 2022--24 entrants. We repeat it with a higher-stage-only label, a 36-month window, and a comparison between 2019--2022 and 2023--2024.
 
 \begin{figure}[!htb]
 \centering
@@ -76,9 +80,9 @@ Two outcomes are used. The funding dataset records only financing, so its outcom
 \label{fig:fig3}
 \end{figure}
 
-\textbf{The decline was broad.} The 24-month rate fell from 29.7\% for 2019-21 entrants to 15.9\% for 2022-24. Every stage group (Fig. 3), sector, and region (Fig. 4) fell. No category $\times$ period interaction passed correction in any of the 8 specifications. The smallest \textit{q} in each ranged from 0.13 to 0.95. The data do not show any category that escaped the 2022 downturn.
+\textbf{The decline was broad.} The 24-month rate fell from 29.7\% for 2019-2021 entrants to 15.9\% for 2022-2024. Every stage group (Fig. 3), sector, and region (Fig. 4) fell. No category-period interaction passed correction in any of the specifications. The smallest \textit{q} in each ranged from 0.13 to 0.95. The data do not show any category that escaped the 2022 downturn.
 
-\textbf{Suggestive shifts.} Some point estimates moved in ways the sample cannot confirm. AI-themed entrants went from below the average rate to above it (odds ratio 0.83 $\rightarrow$ 1.25). With the late period starting in 2023, the shift is larger (0.80 $\rightarrow$ 1.60, raw \textit{p} = 0.010) but \textit{q} = 0.13. Series A entrants fell more than pre-seed entrants (26\% $\rightarrow$ 12\% vs. 35\% $\rightarrow$ 25\%; at 36 months \textit{q} = 0.13). B2B and financial-product themes moved the other way (Table II).
+\textbf{Suggestive shifts.} Some point estimates moved in ways the sample cannot confirm. AI-themed entrants went from below the average rate to above it (ratio from 0.83 to 1.25). With the late period starting in 2023, the shift is larger (from 0.80 to 1.60 with raw \textit{p} = 0.010). Also, Series A entrants fell more than pre-seed entrants (from 26\% to 12\% for Series A and from 35\% to 25\% for pre-seed). B2B and financial-product themes moved the other way (as shown in Table II).
 
 \begin{figure}[!htb]
 \centering
@@ -114,7 +118,7 @@ Region (joint) &  &  & 0.90 & 0.53 & 0.38 \\
 \par\smallskip\parbox{\columnwidth}{\scriptsize Rates (2019-21$\rightarrow$2022-24) and odds ratios use the main specification. \textit{q} '23 uses the 2019-22 vs. 2023-24 split and \textit{q} rank the rank-only label. n/e: too few late-period events.}
 \end{table}
 
-\textbf{Deal flow is not success.} Shares of announcements moved more than outcomes did (Fig. 5). AI mentions rose from 7.2\% in 2022 to 23.2\% in 2026. Energy and Environment rose from 3.4\% of early rounds in 2019-21 to 6.8\% in mid-2024 to mid-2026. Its 2022-24 entrants stepped up at 20.0\% (95\% CI 13.7\%-28.2\%), compared with 15.9\% overall.
+\textbf{Deal flow is not success.} We found that shares of announcements moved more than outcomes did (Fig. 5). AI mentions rose from 7.2\% in 2022 to 23.2\% in 2026. Energy and Environment rose from 3.4\% of early rounds in 2019-21 to 6.8\% in mid-2024 to mid-2026. Its 2022-24 entrants stepped up at 20.0\% (95\% CI 13.7\%-28.2\%), compared with 15.9\% overall.
 
 \begin{figure}[!htb]
 \centering
@@ -134,11 +138,11 @@ A founder planning a raise might read the latest observed rate as their own odds
 \label{fig:fig6}
 \end{figure}
 
-For 801 later entrants the models predicted a 48\% step-up rate; 21\% stepped up (Fig. 6). Simply carrying forward the historical rate was just as far off (44\%), though its constant forecasts had lower Brier loss (0.218 vs. 0.251). The models still ranked companies within the cohort better than chance (AUC 0.631, 95\% CI 0.588-0.684; boosted trees~\cite{ref5} 0.604), but sector (0.51) and region (0.50) alone did not, and a lagged federal funds rate did not help (0.601). Past rates describe the market a cohort raised in, not the next one, so Section VII treats them as scenarios.
+For 801 later entrants the models predicted a 48\% step-up rate, while only 21\% stepped up in the dataset (Fig. 6). Simply carrying forward the historical rate was just as far off (comparing 44\% with 21\%), though its constant forecasts had lower Brier loss. The models still ranked companies within the cohort better than chance (with AUC 0.631, 95\% CI 0.588-0.684, and boosted trees~\cite{ref5} 0.604), but models using only sector (AUC 0.51) or only region (AUC 0.50) did no better than chance. Also, adding the factor of a lagged federal funds rate did not help (with AUC 0.601). A cohort's step-up rate reflects the funding market it raised in, which does not predict the next cohort's market. Section VII therefore uses past rates as easier-market and harder-market scenarios rather than as forecasts.
 
-\section{Funding-data Associations (Q2)}
+\section{Funding-data Associations}
 
-A logistic regression on all 3,686 36-month entries includes entry year, stage, sector, region, announcement themes, and round characteristics. Table III lists every non-year term that passes Benjamini-Hochberg correction at 5\% under either label. \textit{Label mechanics} terms follow from how the outcome is defined. Pre-seed has more rungs above it than seed, and the doubling rule requires a disclosed amount. The disclosure odds ratio falls from 2.17 to 1.57 under the rank-only label.
+A logistic regression on all 3,686 36-month entries includes entry year, stage, sector, region, announcement themes, and round characteristics. Table III lists every term other than the entry-year indicators that passes Benjamini--Hochberg correction at 5\% under either label. \textit{Label mechanics} terms follow from how the outcome is defined. Pre-seed has more rungs above it than seed. The disclosure odds ratio falls from 2.17 to 1.57 under the rank-only label.
 
 \begin{table}[!htb]
 \centering
@@ -163,13 +167,13 @@ Series A vs. seed & 0.79* & 0.85 & Label mechanics \\
 \end{tabular}
 \end{table}
 
-Sector, region, and announcement keywords added little as groups (\textit{q} = 0.19, 0.12, 0.32). Entry year had a likelihood-ratio statistic of 213, against 17.1 for sector. Experienced leads, larger syndicates, and larger rounds go with step-ups, but strong companies attract them, so these terms mostly measure quality rather than levers.
+Sector, region, and announcement keywords added little as groups (with \textit{q} = 0.19, 0.12, 0.32). Entry year had a likelihood-ratio statistic of 213, against 17.1 for sector. Experienced leads, larger syndicates, and larger rounds go with step-ups. But since strong companies attract them, these terms mostly measure quality rather than levers.
 
-\section{Real Outcomes: Y Combinator (Q2)}
+\section{Real Outcomes: Y Combinator}
 
-The YC directory records whether a company was acquired, went public, or shut down. Table IV covers all 2,162 companies from 2019-2022 batches, including those still active, with adjusted odds of being inactive from a logistic model with batch, industry, location, and common tags. The AI tag and current team size are excluded because surviving companies update both.
+The YC directory shows whether a company was acquired, went public, or shut down. Table IV covers all 2,162 companies from 2019-2022 batches, including those still active. We compared which kinds of start-up companies are shut down in 2026, using our logistic model that compares companies from the same batch, industry, location, and tags.
 
-Consumer companies had a higher observed inactive share than B2B companies (33.5\% of 260 vs. 19.0\% of 993; adjusted OR 1.89, 95\% CI 1.32--2.71, \textit{q} = 0.004). Healthcare companies were less often inactive (OR 0.49) and 80\% were still active, pointing to longer timelines. These were different YC-selected teams, so the comparison describes risk by category, not how a founder's prospects would change if they switched customers.
+Consumer companies had a higher observed inactive share than B2B companies (33.5\% of 260 vs. 19.0\% of 993 with adjusted OR 1.89, 95\% CI 1.32--2.71, and \textit{q} = 0.004). Healthcare companies were less often inactive (OR 0.49) and 80\% were still active, pointing to longer timelines.
 
 \begin{table}[!htb]
 \centering
@@ -194,9 +198,7 @@ International & 740 & 8\% & 16\% & 76\% & --- \\
 \par\smallskip\parbox{\columnwidth}{\scriptsize * \textit{q} $<$ 0.05. Tags are compared with untagged companies.}
 \end{table}
 
-\textbf{Resolved companies only.} Treating still-active companies as undecided, as the project plan proposed, leaves 695 acquired, public, or inactive companies. Among them, consumer companies exited in 22\% of cases and B2B companies in 47\% (adjusted OR 0.42, \textit{q} = 0.044). SaaS and marketplace differences did not pass correction. Most companies are still active, so these shares rest on a minority of each group.
-
-\textbf{Link between outcomes.} Only 134 YC companies matched the funding data with a complete window. 9 of 26 acquired or public firms and 1 of 11 inactive firms had a step-up (OR 5.1, 95\% CI 0.55-255): the expected direction, but too few to show that a step-up tracks real success.
+\textbf{Link between outcomes.} Only 134 YC companies matched the funding data with a complete window. 9 of 26 acquired or public firms and 1 of 11 inactive firms had a step-up (with OR 5.1 and 95\% CI 0.55-255). The direction is as expected, but with only 37 companies, and only one shut-down company with a step-up, the result needs further confirmation with larger datasets.
 
 \section{Founder Takeaways and Scope Limits}
 
@@ -208,15 +210,15 @@ The findings speak to founders who have raised and are planning the next round. 
 \label{tab:supported-by-the-data}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.3600\columnwidth-2.16pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.6400\columnwidth-3.84pt\relax}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.4200\columnwidth-2.52pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.5800\columnwidth-3.48pt\relax}@{}}
 \toprule
 \textbf{Guidance} & \textbf{Evidence} \\
 \midrule
-\textbf{Plan the next round under two scenarios.} Check that the business can keep operating in the harder one. & Of companies with a full 36-month window, 43\% of 2019-20 entrants stepped up and 21\% of 2022-23 entrants did. Every stage, sector and region fell; no category $\times$ period change passes correction in 8 specifications. \\ \addlinespace[3pt]
-\textbf{Do not read a historical rate as a forecast.} & Models trained on closed windows predicted 48\% for 2022-23 entrants; 21\% stepped up (Fig. 6). \\ \addlinespace[3pt]
-\textbf{Rising announcements are not a reason to choose a sector.} & AI rose from 7\% to 23\% of announcements and Energy / Environment roughly doubled its share; neither has a reliably higher step-up rate (Energy 20\%, CI 14\%-28\%, vs. 16\%; AI \textit{q} $\geq$ 0.13). \\ \addlinespace[3pt]
-\textbf{Consumer companies shut down more often.} Treat this as a risk to plan for. & Of all 2019-22 YC companies, 33\% of consumer and 19\% of B2B companies are inactive (adjusted OR 1.89, \textit{q} = 0.004). These were different YC-selected teams, so this does not show that switching customers would change a team's odds. \\ \addlinespace[3pt]
-\textbf{Expect longer timelines in healthcare.} & 80\% of 2019-22 YC healthcare companies are still active, and fewer are inactive than B2B (adjusted OR 0.49). \\ \addlinespace[3pt]
+\textbf{Plan the next round under two scenarios.} Make sure the business survives the harder one. & 43\% of 2019-20 entrants stepped up within 36 months vs. 21\% of 2022-23 entrants. Every stage, sector and region fell. \\ \addlinespace[3pt]
+\textbf{Do not read a historical rate as a forecast.} & Models predicted 48\% for 2022-23 entrants; 21\% stepped up (Fig. 6). \\ \addlinespace[3pt]
+\textbf{Rising announcements are not a reason to choose a sector.} & AI rose from 7\% to 23\% of announcements and Energy doubled its share; neither has a reliably higher step-up rate. \\ \addlinespace[3pt]
+\textbf{Consumer companies shut down more often.} & 33\% of consumer vs. 19\% of B2B YC companies are inactive (adjusted OR 1.89, \textit{q} = 0.004). \\ \addlinespace[3pt]
+\textbf{Expect longer timelines in healthcare.} & 80\% of YC healthcare companies are still active (inactive OR 0.49). \\ \addlinespace[3pt]
 \bottomrule
 \end{tabular}
 \end{table}
@@ -227,21 +229,29 @@ The findings speak to founders who have raised and are planning the next round. 
 \label{tab:what-the-data-cannot-tell-a-fo}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.3800\columnwidth-2.28pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.6200\columnwidth-3.72pt\relax}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.4600\columnwidth-2.76pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.5400\columnwidth-3.24pt\relax}@{}}
 \toprule
 \textbf{Question} & \textbf{Why not} \\
 \midrule
-How to get from zero to first revenue or funding, or whether to raise at all. & Every funding-data company had already raised a reported round, and YC companies were already selected. Answering this needs data that follows companies from formation, including those that never raise. \\ \addlinespace[3pt]
-Whether follow-on funding means a healthy business. & No revenue, profit or survival data. A profitable company that never raises again and one that shuts down both count as no step-up. Only 37 companies link both outcomes (OR 5.1, 95\% CI 0.55-255). \\ \addlinespace[3pt]
-Whether a bigger round, a different investor, business model or location would \textit{cause} better outcomes. & All results are observational. Experienced leads (OR 1.24) and larger syndicates (OR 1.39) go with step-ups, but strong companies attract them. \\ \addlinespace[3pt]
-Whether AI's post-2022 rise or the Series A slowdown is real. & Suggestive point estimates, but \textit{q} = 0.13 (AI, 2023 split) and 0.13 (stage, 36 months). \\ \addlinespace[3pt]
-Which location to choose. & Region: \textit{q} = 0.12 in the funding data; US/Canada exit odds among resolved YC firms OR 1.30, CI 0.88--1.92. \\ \addlinespace[3pt]
-A personal probability of success. & Models only rank companies within a cohort (AUC 0.63), and their probabilities failed after the 2022 shift. \\ \addlinespace[3pt]
+How to reach first funding, or whether to raise at all. & Every company had already raised a round or been selected by YC. \\ \addlinespace[3pt]
+Whether follow-on funding means a healthy business. & No revenue, profit or survival data; only 37 companies link both. \\ \addlinespace[3pt]
+Whether a bigger round, investor, business model or location would \textit{cause} better outcomes. & All results are observational; strong companies attract experienced leads and larger syndicates. \\ \addlinespace[3pt]
+Whether AI's post-2022 rise or the Series A slowdown is real. & Suggestive only (\textit{q} = 0.13 for both). \\ \addlinespace[3pt]
+Which location to choose. & Region \textit{q} = 0.12; US/Canada exit OR 1.30, CI 0.88--1.92. \\ \addlinespace[3pt]
+A personal probability of success. & Models only rank companies (AUC 0.63); their rates failed after 2022. \\ \addlinespace[3pt]
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{What would answer the broader question.} Choosing which business to start calls for data that follows companies from formation, including those that never raise. It would also need an outcome such as five-year survival or sustained revenue. Another model fitted to the current sample would leave that question open.
+\noindent \textbf{The answer to the broader question: What should start-up founders do?}
+
+\begin{enumerate}
+\item \textbf{Plan as if the next round will be hard.} Assume about a 21\% chance of a step-up within three years. Set spending so the company survives if the next round is late, smaller, or even never comes. We are most sure of this falling step-up chance based on our data for every stage, sector, and region, and in all the 8 specifications.
+\item \textbf{If you can choose, raise a larger first round from more investors, with an experienced lead.} The odds ratios are 1.18, 1.39, and 1.24. Strong companies attract these rounds, but we expect part of the effect is real because these investors bring follow-on money and contacts.
+\item \textbf{Don't pick a sector because it's popular.} AI went from 7\% to 23\% of announcements and Energy's share doubled, but neither had a reliably higher step-up rate.
+\item \textbf{If undecided, lean toward B2B or SaaS over consumer.} If you go consumer, keep more runway. 33\% of consumer YC companies are shut down, compared with 19\% of B2B, while SaaS companies had higher acquisition/IPO odds.
+\item \textbf{In healthcare, plan for a longer timeline.} We found that 80\% are still active, with fewer shutdowns and fewer exits so far.
+\end{enumerate}
 
 \FloatBarrier
 \begin{thebibliography}{9}

@@ -1,9 +1,12 @@
-"""Typeset the report from the saved analysis tables, as a PDF and as LaTeX source.
+"""Typeset the report as a PDF and as LaTeX source.
 
 Run from the project root after analysis/complete.py. Requires ReportLab.
+The text comes from the team-edited Word file, output/docx/startup_funding_analysis.docx
+(read by doc/docx_source.py); the figures are drawn here from the saved analysis tables.
+Pass --generated to typeset the text this script writes from the analysis instead.
 Writes output/pdf/startup_funding_analysis.pdf and output/latex/ (the .tex file, vector
 figures, and a zip for Overleaf). Both are built from the same blocks, so they always agree.
-An optional argument overrides the destination PDF.
+An optional path argument overrides the destination PDF.
 """
 from io import BytesIO
 import json
@@ -31,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "analysis" / "output" / "complete"
 DESTINATION = ROOT / "output" / "pdf" / "startup_funding_analysis.pdf"
 LATEX_DIR = ROOT / "output" / "latex"
+DOCX = ROOT / "output" / "docx" / "startup_funding_analysis.docx"
 TITLE = "ECE 225 Project Report"
 SUBTITLE = "Follow-On Funding Across Startup Categories, 2019-2024"
 AUTHORS = "Shuoqi Huang, Angyang Li"
@@ -55,6 +59,10 @@ STYLES = {
     "header": ParagraphStyle("header", fontName="Times-Bold", fontSize=9.35, leading=11),
     "cell_small": ParagraphStyle("cell_small", fontName="Times-Roman", fontSize=8.7, leading=10.2),
     "header_small": ParagraphStyle("header_small", fontName="Times-Bold", fontSize=8.7, leading=10.2),
+    "lead": ParagraphStyle("lead", fontName="Times-Roman", fontSize=10.55, leading=12.6,
+                           spaceBefore=4, spaceAfter=4, keepWithNext=True),
+    "item": ParagraphStyle("item", fontName="Times-Roman", fontSize=10.55, leading=12.6,
+                           alignment=TA_JUSTIFY, leftIndent=13, bulletIndent=0, spaceAfter=4),
     "reference": ParagraphStyle("reference", fontName="Times-Roman", fontSize=9.2, leading=10.7,
                                 leftIndent=13, firstLineIndent=-13, spaceAfter=3),
     "code": ParagraphStyle("code", fontName="Courier", fontSize=8.3, leading=11,
@@ -293,6 +301,7 @@ def report_blocks():
     hard_rate = c36.loc[[2022, 2023], "stepups"].sum() / c36.loc[[2022, 2023], "n"].sum()
     yc_resolved_n = int(exit_model.n.iloc[0])
     pooled_exit = int(yc_years["Acquired or public"].sum()) / yc_resolved_n
+    yc_active = int(yc_years["Active"].sum()) / yc_n
     yr = lambda v, l: resolved.loc[(v, l)]
     still_active = lambda v, l: 1 - status_rate[(v, l, "Acquired or public")] - status_rate[(v, l, "Inactive")]
     eff = lambda t, frame=effects: f"{frame.loc[t, 'odds_ratio']:.2f}"
@@ -344,17 +353,13 @@ def report_blocks():
     b2b_n = int(yc_groups.query("variable == 'industry_g' and level == 'B2B' and status == 'Inactive'").n.iloc[0])
     con_n = int(yc_groups.query("variable == 'industry_g' and level == 'Consumer' and status == 'Inactive'").n.iloc[0])
 
-    supported = [
-        ("<b>Plan the next round under two scenarios.</b> Check that the business can keep operating in the harder one.",
-         f"Of companies with a full 36-month window, {percent(good_rate, 0)} of 2019-20 entrants stepped up and {percent(hard_rate, 0)} of 2022-23 entrants did. Every stage, sector and region fell; no category × period change passes correction in 8 specifications."),
-        ("<b>Do not read a historical rate as a forecast.</b>",
-         f"Models trained on closed windows predicted {percent(logistic.mean_prediction, 0)} for 2022-23 entrants; {percent(logistic.event_rate, 0)} stepped up (Fig. 6)."),
-        ("<b>Rising announcements are not a reason to choose a sector.</b>",
-         f"AI rose from {percent(themes.kw_ai[2022], 0)} to {percent(themes.kw_ai[themes.year.max()], 0)} of announcements and Energy / Environment roughly doubled its share; neither has a reliably higher step-up rate (Energy {percent(energy.rate, 0)}, CI {percent(energy.lo, 0)}-{percent(energy.hi, 0)}, vs. {percent(recent, 0)}; AI <i>q</i> ≥ {min(ai.p_fdr, ai23.p_fdr):.2f})."),
-        ("<b>Consumer companies shut down more often.</b> Treat this as a risk to plan for.",
-         f"Of all 2019-22 YC companies, {percent(share('industry_g', 'Consumer', 'Inactive'), 0)} of consumer and {percent(share('industry_g', 'B2B', 'Inactive'), 0)} of B2B companies are inactive (adjusted OR {eff('industry_g_Consumer', inactive_model)}, <i>q</i> = {iq('industry_g_Consumer'):.3f}). These were different YC-selected teams, so this does not show that switching customers would change a team's odds."),
-        ("<b>Expect longer timelines in healthcare.</b>",
-         f"{percent(still_active('industry_g', 'Healthcare'), 0)} of 2019-22 YC healthcare companies are still active, and fewer are inactive than B2B (adjusted OR {eff('industry_g_Healthcare', inactive_model)})."),
+    exit_snap = yc_effects.query("model == 'Snapshot characteristics' and status == 'Acquired or public'").set_index("term")
+    advice = [
+        f"<b>1. Plan as if the next round will be hard.</b> Assume about a {percent(hard_rate, 0)} chance of a step-up within three years, the rate for 2022-23 entrants, not the {percent(good_rate, 0)} of 2019-20 entrants. Set spending so the company can keep operating if the next round arrives late, smaller, or not at all. This is our most confident advice: the drop appeared in every stage, sector and region, and no category escaped it in any of the 8 specifications. Do not treat either rate as your company's own probability: models trained on earlier cohorts predicted {percent(logistic.mean_prediction, 0)} for 2022-23 entrants, and {percent(logistic.event_rate, 0)} stepped up.",
+        f"<b>2. If you can choose, raise a larger first round from more investors, with an experienced lead.</b> A round twice its stage median went with higher odds of a step-up (OR {eff('amount_vs_peers')}), as did more investors (OR {eff('log_investors')} per log unit) and a lead with more past deals (OR {eff('log_lead_prior')}). Part of this is that strong companies attract such rounds. But these investors also bring follow-on capital and contacts, so we expect part of the effect to be real.",
+        f"<b>3. Do not choose a sector because it is popular.</b> AI rose from {percent(themes.kw_ai[2022], 0)} to {percent(themes.kw_ai[themes.year.max()], 0)} of announcements and Energy / Environment roughly doubled its share, but neither had a reliably higher step-up rate (Energy {percent(energy.rate, 0)}, CI {percent(energy.lo, 0)}-{percent(energy.hi, 0)}, vs. {percent(recent, 0)} overall). Sector alone (AUC {comparison.loc['Sector', 'auc']:.2f}) and region alone (AUC {comparison.loc['Region', 'auc']:.2f}) ranked later entrants no better than chance. Choose the business you can build well.",
+        f"<b>4. If undecided, lean toward B2B or SaaS over consumer; if you go consumer, keep more runway.</b> Among 2019-22 YC companies, {percent(share('industry_g', 'Consumer', 'Inactive'), 0)} of consumer and {percent(share('industry_g', 'B2B', 'Inactive'), 0)} of B2B companies are inactive (adjusted OR {eff('industry_g_Consumer', inactive_model)}), and SaaS-tagged companies had higher odds of acquisition or IPO (OR {eff('tag: SaaS', exit_snap)}). These were different YC-selected teams, so switching markets may not change a given team's outcome. This is a weaker guess than items 1-3.",
+        f"<b>5. In healthcare, raise for a longer timeline.</b> {percent(still_active('industry_g', 'Healthcare'), 0)} of 2019-22 YC healthcare companies are still active. Fewer are inactive than B2B (OR {eff('industry_g_Healthcare', inactive_model)}), and fewer have been acquired or gone public (OR {eff('industry_g_Healthcare', exit_snap)}). Outcomes arrive later, so plan for more time between rounds.",
     ]
     unsupported = [
         ("How to get from zero to first revenue or funding, or whether to raise at all.",
@@ -379,7 +384,7 @@ def report_blocks():
         s("II. DATA AND CLEANING"),
         p(f"<b>Funding records.</b> Fliar's public sample [1] contains {audit['funding_rounds']:,} announced rounds for {audit['funding_companies']:,} companies from January 2019 to June 12, 2026. Each row has a company domain, date, stage, USD amount, location, sector, founding year, investor information, and a news excerpt. {percent(missing['amount_usd'])} of rounds lack an amount and {percent(missing['lead_investor'])} lack a named lead. Rounds that were never reported in the news are missing."),
         p(f"<b>Unit of analysis and cleaning.</b> Each company contributes its first pre-seed, angel, seed, pre-Series A, or Series A round ({cleaning['entries_before_cleaning']:,} companies). The source sometimes merges unrelated firms that share a name, and some press releases are split into several rounds on one date. We drop {cleaning['dropped_prior_late_stage']} entries preceded by a Series B or later round and {cleaning['dropped_same_day_higher_stage']} with a higher-stage round on the same day, leaving {audit['entry_companies']:,}. The count of earlier rounds is not used: the remaining earlier rows almost all have an undisclosed stage, so the count reflects how a company was scraped. Cumulative news counts are a 2026 snapshot and are excluded."),
-        p(f"<b>Labels and windows.</b> Only rounds strictly after the entry date count. Both amounts must be disclosed for the doubling rule, and 37% of all rounds have an undisclosed stage, so disclosure changes how a company can qualify. Each result is therefore repeated with a <i>rank-only</i> label (higher stage only). A company is labelled only if its whole window is observed: {n36:,} companies for 36 months (entries through mid-2023) and {int(rates.query("dimension == 'All' and cohort in ['2019-21', '2022-24']").n.sum()):,} for 24 months (through mid-2024)."),
+        p(f"<b>Labels and windows.</b> Only rounds strictly after the entry date count. Both amounts must be disclosed for the doubling rule, and 37% of all rounds have an undisclosed stage, so disclosure changes how a company can qualify. Each result is therefore repeated with a <i>rank-only</i> label (higher stage only). The data end on June 12, 2026, so a company is labelled only if its whole window ends by that date: {n36:,} companies for 36 months (entries from January 2019 through June 12, 2023) and {int(rates.query("dimension == 'All' and cohort in ['2019-21', '2022-24']").n.sum()):,} for 24 months (entries from January 2019 through June 12, 2024)."),
         p(f"<b>External data.</b> The YC directory export [2] gives {sum(audit['yc_status_counts'].values()):,} status records (active, inactive, acquired, public) with industry, tags, and location. Monthly U.S. federal funds rates [3] measure the financing climate."),
 
         s("III. HOW FOLLOW-ON FUNDING CHANGED (Q1)"),
@@ -422,11 +427,16 @@ def report_blocks():
         p(f"<b>Resolved companies only.</b> Treating still-active companies as undecided, as the project plan proposed, leaves {yc_resolved_n} acquired, public, or inactive companies. Among them, consumer companies exited in {percent(yr('industry_g', 'Consumer').rate, 0)} of cases and B2B companies in {percent(yr('industry_g', 'B2B').rate, 0)} (adjusted OR {eff('industry_g_Consumer', exit_model)}, <i>q</i> = {yq('industry_g_Consumer'):.3f}). SaaS and marketplace differences did not pass correction. Most companies are still active, so these shares rest on a minority of each group."),
         p(f"<b>Link between outcomes.</b> Only {proxy['matched_labelled']} YC companies matched the funding data with a complete window. {matched.loc['Acquired or public', 'stepup']} of {matched.loc['Acquired or public'].sum()} acquired or public firms and {matched.loc['Inactive', 'stepup']} of {matched.loc['Inactive'].sum()} inactive firms had a step-up (OR {proxy['odds_ratio']:.1f}, 95% CI {proxy['lo']:.2f}-{proxy['hi']:.0f}): the expected direction, but too few to show that a step-up tracks real success."),
 
-        s("VII. FOUNDER TAKEAWAYS AND SCOPE LIMITS"),
-        p(f"The findings speak to founders who have raised and are planning the next round. Table V lists guidance the evidence supports, with the evidence beside each item. The most direct use is scenario planning. Take the {percent(good_rate, 0)} and {percent(hard_rate, 0)} step-up rates as an easier and a harder funding market, and check whether the company could keep operating if the next round arrives late, smaller, or not at all. Table VI lists questions these data cannot answer."),
-        table("TABLE V. SUPPORTED BY THE DATA", ["Guidance", "Evidence"], supported, [.36, .64], compact=True),
-        table("TABLE VI. WHAT THE DATA CANNOT TELL A FOUNDER", ["Question", "Why not"], unsupported, [.38, .62], compact=True),
-        p("<b>What would answer the broader question.</b> Choosing which business to start calls for data that follows companies from formation, including those that never raise. It would also need an outcome such as five-year survival or sustained revenue. Another model fitted to the current sample would leave that question open."),
+        s("VII. RECOMMENDATIONS FOR FOUNDERS AND SCOPE LIMITS"),
+        p("These are our best guesses for founders who have raised a first round and are planning the next, ordered from most to least confident. Most rest on associations, not proven causes, and the evidence is given with each."),
+        *[p(text) for text in advice],
+        p("<b>What we cannot advise on.</b> Table V lists questions these data cannot answer."),
+        table("TABLE V. WHAT THE DATA CANNOT TELL A FOUNDER", ["Question", "Why not"], unsupported, [.46, .54], compact=True),
+        p("<b>What would answer the broader question.</b> Choosing which business to start is a wider question than the one these data answer. Each limit we found points to data that would be needed. Another model fitted to the current sample would leave the question open."),
+        p(f"<i>Who is in the sample.</i> All {audit['funding_companies']:,} funding-data companies had already announced a round, and all {yc_n:,} YC companies had already passed YC selection. Companies that bootstrapped, never raised, or raised without press coverage are missing, so no rate here starts from formation. A sample drawn at formation, such as business registrations, would include them."),
+        p(f"<i>What is measured.</i> A step-up records only financing, and even that is incomplete: {percent(missing['amount_usd'], 0)} of rounds lack an amount and 37% lack a stage. Only {proxy['terminal_matches']} companies have both a funding label and a final YC outcome, with a single shut-down company that had a step-up (OR {proxy['odds_ratio']:.1f}, 95% CI {proxy['lo']:.2f}-{proxy['hi']:.0f}). Revenue, profit, or five-year survival recorded for every company would be needed."),
+        p(f"<i>How long, and in which markets.</i> {percent(yc_active, 0)} of 2019-22 YC companies are still active, so final outcomes are known for only {yc_resolved_n:,} of {yc_n:,}. The 36-month windows cover entrants from January 2019 through June 12, 2023, who raised in one boom and one downturn. Following several cohorts for five or more years, across more than one funding cycle, would separate what a company does from when it raised."),
+        p(f"<i>What describes a company.</i> Sector and region alone ranked later entrants no better than chance (item 3), so a category label carries little information. Comparing business types fairly would need company measures taken at founding, such as early revenue and growth, team background, and how much capital the business needs."),
 
         s("REFERENCES"),
         p('[1] Fliar Research, <link href="https://fliarbi.com/datasets/"><i>Global Startup Funding Rounds 2019–2026</i></link>, public company-sampled release, 2026.', "reference"),
@@ -442,6 +452,9 @@ def pdf_story(blocks):
     for b in blocks:
         if b["kind"] == "para":
             story.append(Paragraph(b["text"], STYLES[b["style"]]))
+        elif b["kind"] == "list":
+            story += [Paragraph(item, STYLES["item"], bulletText=f"{n}.")
+                      for n, item in enumerate(b["items"], 1)]
         elif b["kind"] == "figure":
             image = Image(BytesIO(b["png"]), width=COLUMN, height=COLUMN * b["aspect"])
             story.append(KeepTogether([image, Paragraph(b["caption"], STYLES["caption"])]))
@@ -450,11 +463,43 @@ def pdf_story(blocks):
     return story
 
 
-def render_pdf(blocks, destination):
+def default_front():
+    return {"title": TITLE, "subtitle": SUBTITLE, "note": NOTE,
+            "authors": [(a.strip(), "") for a in AUTHORS.split(",")], "affiliation": []}
+
+
+def draw_front(canvas, front):
+    """Title and IEEE-style author blocks: one column per author, affiliation, then e-mail."""
+    size = 22
+    while canvas.stringWidth(front["title"], "Times-Roman", size) > letter[0] - 2 * MARGIN:
+        size -= .5
+    canvas.setFont("Times-Roman", size)
+    canvas.drawCentredString(letter[0] / 2, 716, front["title"])
+    n = len(front["authors"])
+    for i, (name, email) in enumerate(front["authors"]):
+        # Two authors sit over the two text columns; otherwise spread them evenly.
+        x = MARGIN + COLUMN / 2 + i * (COLUMN + GUTTER) if n == 2 else letter[0] * (i + 1) / (n + 1)
+        y = 690
+        canvas.setFont("Times-Roman", 11)
+        canvas.drawCentredString(x, y, name)
+        canvas.setFont("Times-Italic", 9.5)
+        for line in front["affiliation"]:
+            y -= 12
+            canvas.drawCentredString(x, y, line)
+        if email:
+            y -= 12
+            canvas.setFont("Times-Roman", 9.5)
+            canvas.drawCentredString(x, y, email)
+            canvas.linkURL(f"mailto:{email}", (x - 60, y - 2, x + 60, y + 9), relative=0)
+
+
+def render_pdf(blocks, destination, front=None):
     def header(canvas, doc):
         canvas.setFont("Times-Roman", 9)
         canvas.drawRightString(letter[0] - MARGIN, 765, str(doc.page))
-        if doc.page == 1:
+        if doc.page == 1 and front:
+            draw_front(canvas, front)
+        elif doc.page == 1:
             canvas.setFont("Times-Roman", 25)
             canvas.drawCentredString(letter[0] / 2, 714, TITLE)
             canvas.setFont("Times-Roman", 18)
@@ -468,9 +513,14 @@ def render_pdf(blocks, destination):
         return [Frame(MARGIN + i * (COLUMN + GUTTER), 42, COLUMN, top - 42,
                       leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0) for i in range(2)]
 
-    doc = BaseDocTemplate(str(destination), pagesize=letter, title=SUBTITLE, author=AUTHORS)
+    title_top = 639
+    if front:
+        title_top = 690 - 12 * (len(front["affiliation"]) + 1) - 22
+    authors = ", ".join(a for a, _ in front["authors"]) if front else AUTHORS
+    doc = BaseDocTemplate(str(destination), pagesize=letter, title=front["title"] if front else SUBTITLE,
+                          author=authors)
     doc.addPageTemplates([
-        PageTemplate("title", frames(639), onPage=header),
+        PageTemplate("title", frames(title_top), onPage=header),
         PageTemplate("body", frames(744), onPage=header),
     ])
     doc.build(pdf_story(blocks))
@@ -547,7 +597,7 @@ def tex_table(b):
     return "\n".join(lines)
 
 
-def latex_document(blocks):
+def latex_document(blocks, front=None):
     body, refs = [], []
     for b in blocks:
         if b["kind"] == "figure":
@@ -558,6 +608,9 @@ def latex_document(blocks):
                                     r"\end{figure}"]))
         elif b["kind"] == "table":
             body.append(tex_table(b))
+        elif b["kind"] == "list":
+            body.append("\n".join([r"\begin{enumerate}", *[r"\item " + tex(i) for i in b["items"]],
+                                    r"\end{enumerate}"]))
         elif b["style"] == "section":
             heading = re.sub(r"^[IVX]+\.\s*", "", b["text"])
             if heading == "REFERENCES":
@@ -570,6 +623,8 @@ def latex_document(blocks):
             refs.append(r"\bibitem{ref%s} %s" % (m.group(1), tex(m.group(2))))
         elif b["style"] == "caption":
             body.append(r"{\footnotesize %s\par}" % tex(b["text"]))
+        elif b["style"] == "lead":
+            body.append(r"\noindent %s" % tex(b["text"]))
         else:
             body.append(tex(b["text"]))
     preamble = r"""%% Generated by doc/render_startup_funding_report.py from analysis/output/complete.
@@ -583,31 +638,54 @@ def latex_document(blocks):
 \usepackage{textcomp}
 \usepackage[hidelinks]{hyperref}
 
-\title{%s\\[2pt]\Large %s}
-\author{\IEEEauthorblockN{%s}\\\IEEEauthorblockA{\textit{%s}}}
+%s
 
 \begin{document}
 \maketitle
-""" % (TITLE, tex(SUBTITLE), tex(AUTHORS), tex(NOTE))
+""" % latex_front(front)
     bibliography = "\n".join([r"\FloatBarrier", r"\begin{thebibliography}{9}", *refs, r"\end{thebibliography}"])
     return preamble + "\n\n".join(body) + "\n\n" + bibliography + "\n\\end{document}\n"
 
 
-def render_latex(blocks, directory):
+def latex_front(front):
+    if front is None:
+        return (r"\title{%s\\[2pt]\Large %s}" % (TITLE, tex(SUBTITLE)) + "\n" +
+                r"\author{\IEEEauthorblockN{%s}\\\IEEEauthorblockA{\textit{%s}}}" % (tex(AUTHORS), tex(NOTE)))
+    blocks = []
+    for name, email in front["authors"]:
+        lines = [r"\textit{%s}" % tex(a) for a in front["affiliation"]] + ([tex(email)] if email else [])
+        blocks.append(r"\IEEEauthorblockN{%s}" % tex(name) + "\n" + r"\IEEEauthorblockA{%s}" % r" \\ ".join(lines))
+    return r"\title{%s}" % tex(front["title"]) + "\n" + r"\author{%s}" % "\n\\and\n".join(blocks)
+
+
+def render_latex(blocks, directory, front=None):
     if directory.exists():
         shutil.rmtree(directory)
     (directory / "figures").mkdir(parents=True)
     for b in blocks:
         if b["kind"] == "figure":
             (directory / "figures" / f"{b['name']}.pdf").write_bytes(b["pdf"])
-    (directory / "startup_funding_analysis.tex").write_text(latex_document(blocks))
+    (directory / "startup_funding_analysis.tex").write_text(latex_document(blocks, front))
     archive = shutil.make_archive(str(directory.parent / "startup_funding_analysis_latex"), "zip", directory)
     shutil.move(archive, directory / "startup_funding_analysis_latex.zip")
 
 
+# A table that is in the Word file but no longer among the generated blocks.
+EXTRA_TABLE_LAYOUT = {"SUPPORTED BY THE DATA": ([.42, .58], True)}
+
+
 if __name__ == "__main__":
-    destination = Path(sys.argv[1]) if len(sys.argv) > 1 else DESTINATION
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    destination = Path(args[0]) if args else DESTINATION
     destination.parent.mkdir(parents=True, exist_ok=True)
-    blocks = report_blocks()
-    render_pdf(blocks, destination)
-    render_latex(blocks, LATEX_DIR)
+    generated = report_blocks()
+    if "--generated" in sys.argv:
+        blocks, front = generated, None
+    else:
+        from docx_source import docx_blocks
+        figures = [b for b in generated if b["kind"] == "figure"]
+        layout = {**EXTRA_TABLE_LAYOUT, **{re.sub(r"^TABLE [IVX]+\.\s*", "", b["title"]): (b["weights"], b["compact"])
+                                           for b in generated if b["kind"] == "table"}}
+        blocks, front = docx_blocks(DOCX, figures, layout)
+    render_pdf(blocks, destination, front)
+    render_latex(blocks, LATEX_DIR, front)
